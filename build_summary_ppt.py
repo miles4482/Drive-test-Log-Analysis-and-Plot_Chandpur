@@ -2871,7 +2871,7 @@ def _l3_data_slide(prs: Presentation, page: int, pages: int):
         _text(
             slide, Inches(0.40), Inches(1.30), Inches(12.4), Inches(1.4),
             "The Chandpur upload has no Data Layer 3 files, so this report does not compare Robi and Grameenphone L3 parameters. "
-            "The Bogura L3 comparison is not copied here.",
+            "No Chandpur Data Layer 3 comparison is filled on this slide.",
             16, INK,
         )
         _footer(slide, page, pages)
@@ -2952,7 +2952,7 @@ def _l3_volte_slides(prs: Presentation, page: int, pages: int) -> tuple[object, 
         top += row_h
     suggestions = (
         "Competitor VoLTE call-flow Layer 3 was not in the Chandpur upload, "
-        "so this deck does not copy the Bogura Robi versus Banglalink timing comparison."
+        "so this deck has no competitor VoLTE timing comparison from the Chandpur upload."
     )
     _box(slide, Inches(0.40), Inches(top + 0.25), Inches(12.4), Inches(1.15), YELLOW, LINE)
     _text(slide, Inches(0.55), Inches(top + 0.35), Inches(12.1), Inches(0.28), "Suggestion to improve VoLTE CST", 16, NAVY, True)
@@ -2970,7 +2970,7 @@ def _l3_volte_slides(prs: Presentation, page: int, pages: int) -> tuple[object, 
             _text(
                 slide, Inches(0.40), Inches(1.40), Inches(12.4), Inches(1.4),
                 "Competitor VoLTE call-flow Layer 3 was not in the Chandpur upload. "
-                "This slide does not copy a Bogura call-flow picture.",
+                "This slide has no Chandpur competitor call-flow picture.",
                 16, INK,
             )
             _footer(slide, page, pages)
@@ -3809,10 +3809,10 @@ def _l3_data_summary_slide(prs: Presentation, page: int, pages: int) -> object:
             rows=[
                 (["Unavailable", "—", "—", "Data Layer 3 for the L3 parameter benchmark was not in the Chandpur upload."], MUTED),
             ],
-            total_row=["All parameters", "—", "—", "The Bogura L3 comparison is not copied here."],
+            total_row=["All parameters", "—", "—", "No Chandpur Data Layer 3 comparison is filled here."],
             note=(
                 "Data Layer 3 for the L3 parameter benchmark was not in the Chandpur upload. "
-                "This report does not compare Robi and Grameenphone L3 parameters, and it does not copy the Bogura L3 comparison."
+                "This report does not compare Robi and Grameenphone L3 parameters, because Data Layer 3 was not in the Chandpur upload."
             ),
             link_text="Open Layer 3 Data analysis",
         )
@@ -3874,7 +3874,7 @@ def _l3_volte_summary_slide(prs: Presentation, page: int, pages: int) -> object:
         rows=[
             (["UE-B idle, paged", "—", "—", "Competitor VoLTE call-flow Layer 3 was not in the Chandpur upload."], TEAL),
             (["UE-B connected, not paged", "—", "—", "Competitor VoLTE call-flow Layer 3 was not in the Chandpur upload."], ORANGE),
-            (["Median CST, on-net", "—", "—", "The Bogura Robi versus Banglalink timing is not copied here."], DROP_RED),
+            (["Median CST, on-net", "—", "—", "Competitor VoLTE timing is not in the Chandpur upload."], DROP_RED),
         ],
         total_row=None,
         note=(

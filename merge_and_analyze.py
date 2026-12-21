@@ -607,7 +607,7 @@ def _layer_reach_km(layer: str) -> float:
 
 
 def _population_grid() -> tuple[np.ndarray, float, float, float, float]:
-    """WorldPop 2020 people per km² for the Bogura drive, about 1 km cells."""
+    """WorldPop 2020 people per km² for the Chandpur drive, about 1 km cells."""
     global _POP_GRID
     if _POP_GRID is None:
         path = ROOT / "data" / "chandpur_worldpop_2020_1km.npz"
@@ -7474,7 +7474,7 @@ def ensure_active_xlsb() -> Path:
         )
     import zipfile
 
-    joined = EXTRACT_DIR / "Data_active_session_ID_Bogra.zip"
+    joined = EXTRACT_DIR / "Data_active_session_ID_Chandpur.zip"
     EXTRACT_DIR.mkdir(parents=True, exist_ok=True)
     print(f"Joining {len(ACTIVE_ZIP_PARTS)} Active zip parts -> {joined.name}")
     with open(joined, "wb") as out:
@@ -7772,7 +7772,7 @@ def load_active_csv(path: Path) -> pd.DataFrame:
     """Active Mode UE export. KPIs are already named RSRP / RSRQ / SINR.
 
     Older exports name the operator Home Operator and carry the cell as CGI.
-    Borga_Active_mode_11Nov26 already has Operator and Cell Id. Cell Id is the
+    The Chandpur Active CSV export already has Operator and Cell Id. Cell Id is the
     E-UTRAN cell identity. When only a CGI is present, Cell Id is its last number.
     A secondary cell often has no CGI, so its Cell Id stays empty.
     """
@@ -7809,7 +7809,7 @@ def load_active_csv(path: Path) -> pd.DataFrame:
 
 def merge_active() -> pd.DataFrame:
     """Merge Active Mode samples from the Chandpur CSV archive."""
-    legacy_7z = ROOT / "Borga_Active_mode_11Nov26.7z"
+    legacy_7z = ROOT / "Chandpur_Active_mode.7z"
     if active_csv_files():
         files = active_csv_files()
         print(f"  {len(files)} active CSV files")
@@ -7822,11 +7822,11 @@ def merge_active() -> pd.DataFrame:
         print(f"  {len(files)} active CSV files")
         merged = pd.concat([load_active_csv(path) for path in files], ignore_index=True)
     elif legacy_7z.exists():
-        print(f"Extracting legacy {legacy_7z.name} -> {EXTRACT_DIR / 'Borga_Active_mode_11Nov26'}")
+        print(f"Extracting legacy {legacy_7z.name} -> {EXTRACT_DIR / 'Chandpur_Active_mode'}")
         extract_7z(legacy_7z, EXTRACT_DIR)
-        files = _numbered_csvs(EXTRACT_DIR / "Borga_Active_mode_11Nov26")
+        files = _numbered_csvs(EXTRACT_DIR / "Chandpur_Active_mode")
         if not files:
-            sys.exit(f"Extraction finished but no CSV files were found in {EXTRACT_DIR / 'Borga_Active_mode_11Nov26'}")
+            sys.exit(f"Extraction finished but no CSV files were found in {EXTRACT_DIR / 'Chandpur_Active_mode'}")
         print(f"  {len(files)} active CSV files")
         merged = pd.concat([load_active_csv(path) for path in files], ignore_index=True)
     else:
@@ -7856,7 +7856,7 @@ def format_stats(series: pd.Series) -> str:
     )
 
 
-def write_summary(df: pd.DataFrame) -> None:
+def write_summary(df: pd.DataFrame, active: pd.DataFrame | None = None) -> None:
     lines = [
         "# Chandpur Drive-Test Analysis Summary",
         "",
@@ -7865,13 +7865,15 @@ def write_summary(df: pd.DataFrame) -> None:
         "- `Chandpur_Idle.part1.rar` and `Chandpur_Idle.part2.rar` unpack to `Chandpur_Idle.xlsx`.",
         "- Columns include Time, Longitude, Latitude, Cell Id, DL EARFCN, and scanner KPI `NB RSRP` (renamed to RSRP). This Idle export has no RSRQ or SINR.",
         "- The Idle workbook produces the **final log**: `output/Chandpur_merged.csv.gz`.",
+        "- `Data_active_session ID_Chandpur.rar` unpacks to Active Mode files `1.csv` … `15.csv`.",
+        "- The Active files produce `output/Chandpur_active_merged.csv.gz`.",
         "",
-        "## Row counts",
+        "## Idle row counts",
         "",
-        f"- CSV files: {df['Source'].nunique()}",
+        f"- Idle source files: {df['Source'].nunique()}",
         f"- Merged scanner detections: {len(df):,} samples",
         "",
-        "## Time and area",
+        "## Idle time and area",
         "",
     ]
     for source, part in df.groupby("Source", sort=False):
@@ -7883,32 +7885,76 @@ def write_summary(df: pd.DataFrame) -> None:
         )
     lines += [
         "",
-        "## Radio KPIs (merged)",
+        "## Idle radio KPIs (merged)",
         "",
         f"- RSRP: {format_stats(df['RSRP'])}",
         f"- RSRQ: {format_stats(df['RSRQ'])}",
         f"- SINR: {format_stats(df['SINR'])} (blank SINR samples are skipped)",
         "",
-        "## RSRP ranges (dBm)",
+        "## Idle RSRP ranges (dBm)",
         "",
     ]
     rsrp_counts = rsrp_range_counts(df["RSRP"])
     for label, n in rsrp_counts.items():
         lines.append(f"- {label}: {int(n):,} ({n / len(df) * 100:.1f}%)")
 
-    lines += ["", "## Bands (from DL EARFCN)", ""]
+    lines += ["", "## Idle bands (from DL EARFCN)", ""]
     band_counts = df["Band"].value_counts()
     for band, n in band_counts.items():
         lines.append(f"- {band}: {int(n):,} ({n / len(df) * 100:.1f}%)")
 
     lines += [
         "",
-        f"- Unique Cell Ids: {df['Cell Id'].nunique():,}",
+        f"- Unique Idle Cell Ids: {df['Cell Id'].nunique():,}",
+    ]
+
+    if active is not None and not active.empty:
+        atmin, atmax = active["Time"].min(), active["Time"].max()
+        lines += [
+            "",
+            "## Active Mode",
+            "",
+            f"- Active CSV files: {active['Source'].nunique()}",
+            f"- Active samples: {len(active):,}",
+            f"- Time: {atmin} → {atmax}",
+            f"- Area: lon {active['Longitude'].min():.5f}–{active['Longitude'].max():.5f}, "
+            f"lat {active['Latitude'].min():.5f}–{active['Latitude'].max():.5f}",
+            f"- Operator: {', '.join(sorted(active['Operator'].dropna().astype(str).unique()))}"
+            if "Operator" in active.columns
+            else "- Operator: Robi",
+            f"- RSRP: {format_stats(active['RSRP'])}",
+            f"- RSRQ: {format_stats(active['RSRQ'])}",
+            f"- SINR: {format_stats(active['SINR'])} (blank SINR samples are skipped)",
+            f"- Unique Active Cell Ids: {active['Cell Id'].nunique():,}",
+            "",
+            "## Active RSRP ranges (dBm)",
+            "",
+        ]
+        active_rsrp = rsrp_range_counts(active["RSRP"])
+        for label, n in active_rsrp.items():
+            lines.append(f"- {label}: {int(n):,} ({n / len(active) * 100:.1f}%)")
+        lines += ["", "## Active bands (from DL EARFCN)", ""]
+        if "Band" in active.columns:
+            for band, n in active["Band"].value_counts().items():
+                lines.append(f"- {band}: {int(n):,} ({n / len(active) * 100:.1f}%)")
+        if "Layer" in active.columns:
+            layers = ", ".join(sorted(active["Layer"].dropna().astype(str).unique()))
+            lines += ["", f"- Active layers present: {layers}"]
+
+    idle_tmin, idle_tmax = df["Time"].min(), df["Time"].max()
+    lines += [
         "",
         "## Notes",
         "",
-        "- Campaign is **Scanner** (NB RSRP / NB RSRQ / NB RS SINR). Coverage maps use the strongest RSRP per scanner sweep (~4 s / 40 m) so every band measured at a location competes for best server.",
-        "- Files 1.csv–15.csv cover 11–21 May 2026. Operator is Robi. Layers: L900 (B8), L1800 (B3), L2100 (B1), L2600 (B41).",
+        "- Idle campaign is **Scanner** (`NB RSRP`). This Chandpur Idle export has no RSRQ or SINR. Coverage maps use the strongest RSRP per scanner sweep (~4 s / 40 m) so every band measured at a location competes for best server.",
+        f"- Chandpur Idle (`Chandpur_Idle.xlsx`) runs {idle_tmin} → {idle_tmax}.",
+    ]
+    if active is not None and not active.empty:
+        lines.append(
+            f"- Active files `1.csv`–`15.csv` cover {active['Time'].min()} → {active['Time'].max()}. "
+            "Operator is Robi. Layers come from DL EARFCN: L900, L1800, L2100, and L2600 when those EARFCNs are present."
+        )
+    lines += [
         "",
         "Plots are written to `output/plots/`.",
         "",
@@ -8063,7 +8109,7 @@ def main() -> None:
         extract_archives()
         merged = merge_parts()
         active = merge_active()
-    write_summary(merged)
+    write_summary(merged, active)
     plot_all(merged)
     from generate_excel_report import build_report, verify_report
 

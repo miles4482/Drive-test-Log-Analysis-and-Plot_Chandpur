@@ -1,6 +1,16 @@
 # Drive-test Log Analysis and Plot — Chandpur
 
-LTE **IDLE Mode scanner** and **Active Mode UE** logs from **Chandpur** (Robi). The report follows the Bogura Drive Test rules in `AGENTS.md`. Counts, maps, and call findings come from the Chandpur logs only.
+LTE **IDLE Mode scanner** and **Active Mode UE** logs from **Chandpur** (Robi). The report follows the Drive Test rules in `AGENTS.md`. Counts, maps, and call findings come from the Chandpur logs only.
+
+## Download the published report
+
+- [Chandpur_DriveTest_Report_v1.00.xlsx](https://github.com/miles4482/Drive-test-Log-Analysis-and-Plot_Chandpur/raw/cursor/chandpur-drive-test-report-8437/output/Chandpur_DriveTest_Report_v1.00.xlsx)
+- [Chandpur_DriveTest_Summary_v1.00.pptx](https://github.com/miles4482/Drive-test-Log-Analysis-and-Plot_Chandpur/raw/cursor/chandpur-drive-test-report-8437/output/Chandpur_DriveTest_Summary_v1.00.pptx)
+- [Chandpur_DriveTest_Web_v1.00.zip](https://github.com/miles4482/Drive-test-Log-Analysis-and-Plot_Chandpur/raw/cursor/chandpur-drive-test-report-8437/output/Chandpur_DriveTest_Web_v1.00.zip)
+
+Chandpur Idle is `Chandpur_Idle.xlsx`, 2026-03-08 to 2026-03-13. Active files `1.csv`–`15.csv` cover the same Chandpur window.
+
+Published counts from the Chandpur logs: Idle RSRP poor segments 29, Active RSRP poor segments 47, Robi Drop/Fail 7, VoLTE/SRVCC CST of 5 s or more 20, CSFB CST over 8 s 3.
 
 ## What these files are
 

@@ -138,7 +138,7 @@ def build_l3_volte_workbook() -> Path:
     summary = (
         "Data Layer 3 for the L3 parameter benchmark was not in the Chandpur upload.\n"
         "This sheet does not compare Robi and Grameenphone L3 parameters.\n"
-        "The Bogura L3 comparison is not copied here."
+        "No Chandpur Data Layer 3 comparison is filled on this sheet."
     )
     ws.merge_cells(start_row=2, start_column=1, end_row=2, end_column=9)
     _write(ws, 2, 1, summary, size=10, color=WHITE, fill=NAVY)

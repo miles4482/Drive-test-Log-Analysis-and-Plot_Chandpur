@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish Excel v2.51 with CSFB Call Analysis and CSFB CST Analysis.
+"""Publish Chandpur Excel with CSFB Call Analysis and CSFB CST Analysis.
 
 Starts from v2.50 and grafts two sheets after VoLTE CST ANALYSIS.
 Earlier sheets stay byte for byte.
@@ -144,7 +144,7 @@ def build_call_sheet(summary: list[dict], calls_all: pd.DataFrame, slow: list[di
     bl = next(row for row in summary if row["operator"] == "Banglalink")
     gap = robi["median"] - best["median"]
 
-    _banner(ws, 1, "CSFB Call Analysis — Robi vs Best call setup — Report v2.51", last, 14)
+    _banner(ws, 1, "CSFB Call Analysis — Robi vs Best call setup", last, 14)
     note = (
         f"Target: Robi vs Best. For CSFB call setup, Best = {best['operator']}, "
         f"the operator with the lowest completed A-party CSFB median.\n"
