@@ -114,10 +114,14 @@ Call a bad stretch a **Poor segment** on description text and map titles.
 - Proposed azimuth, E_tilt, and M_tilt are the nearest whole degree. Half a degree rounds up. The dump value stays as measured.
 - Two or more cell actions are numbered, one action on each line.
 - The serving-cell line is the cell that served the red samples. The sector column is the sector in the solution.
-- A cell that serves the red road from more than 4 km, and much farther than the nearest site, is downtilted by at most 2°. Downtilt of an existing sector is limited to 2°. Uptilt is unchanged.
+- The solution comes from the nearest site that can cover the poor segment. A farther site, and a site behind the nearest site, is not used while the nearest site can be tilted or turned.
+- When the nearest L900 is more than 50° off the road, that nearest sector is turned onto the road. The turn is the full offset, up to 90°. A 4th sector is not used in its place.
+- A nearby L900 within 1 km that already faces the road is kept when the nearest site is more than 60° off the road. The suggestion then adjusts that facing sector.
+- A 4th sector is not used when a nearby sector already serves near the poor segment, or when that sector can be tilted or turned onto it. The suggestion then states the impact of that tilt or azimuth change.
+- A serving cell on a layer other than L900 is an overshooter. A cell that serves the red road from more than 4 km, and much farther than the nearest site, is also an overshooter. Each overshooter is downtilted by 1° only, together with the nearest-site action.
 - A far cell is downtilted when it serves any red sample inside the orange circle, including a short piece that is not the longest run.
-- Idle L2600 is not downtilted.
-- A 4th L900 sector replaces a new site only when a host is inside 3 km. Past 3 km the final step is a new 3-sector site.
+- Downtilt of a near sector that is not an overshooter stays within 2°. Uptilt is unchanged.
+- A 4th L900 sector is used only when no nearby sector can be tilted or turned onto the spot. The host is the nearest site inside 3 km. Past 3 km the final step is a new 3-sector site.
 - A 4th sector turns the closest existing sector when the gap is under 30°, until the gap is about 45° and at least 30°.
 - A red run and a blank that sit off the first beam get their own sector.
 - On site EP Check replaces a retune when the nearest site already faces the red road, within 12°, and that sector is missing from the log while another sector of the same site is on air. An on-site EP check leaves the proposed azimuth blank.

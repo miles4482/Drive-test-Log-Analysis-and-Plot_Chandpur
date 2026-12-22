@@ -172,7 +172,7 @@ def _cover_rows() -> dict[tuple[str, int], dict[str, str]]:
     found: dict[tuple[str, int], dict[str, str]] = {}
     if not DESCRIPTIONS.exists():
         return found
-    for item in json.loads(DESCRIPTIONS.read_text()):
+    for item in json.loads(DESCRIPTIONS.read_text(encoding="utf-8")):
         mode = str(item.get("mode") or "")
         if mode not in ("Idle", "Active"):
             continue
@@ -219,7 +219,7 @@ def _idle_note(number: int) -> dict | None:
         return None
     if not hasattr(_idle_note, "rows"):
         rows = {}
-        for item in json.loads(IDLE_NOTES.read_text()):
+        for item in json.loads(IDLE_NOTES.read_text(encoding="utf-8")):
             rows[int(item["n"])] = item
         _idle_note.rows = rows
     return _idle_note.rows.get(number)
@@ -229,7 +229,7 @@ def _circle_boxes(path: Path) -> list[dict]:
     """Every orange oval recorded for this map (one or many pockets)."""
     if not CIRCLES.exists():
         return []
-    boxes = json.loads(CIRCLES.read_text())
+    boxes = json.loads(CIRCLES.read_text(encoding="utf-8"))
     entry = boxes.get(path.name)
     if not entry:
         return []
@@ -583,7 +583,7 @@ def _drive_stats() -> dict:
     # Footprint from Active bad-spot centres (same campaign window as the maps).
     if DESCRIPTIONS.exists():
         lats, lons = [], []
-        for item in json.loads(DESCRIPTIONS.read_text()):
+        for item in json.loads(DESCRIPTIONS.read_text(encoding="utf-8")):
             if item.get("mode") != "Active":
                 continue
             if item.get("lat") is None or item.get("lon") is None:
@@ -1378,7 +1378,7 @@ def _description(mode: str, number: int) -> dict:
         return {}
     if not hasattr(_description, "rows"):
         rows = {}
-        for item in json.loads(DESCRIPTIONS.read_text()):
+        for item in json.loads(DESCRIPTIONS.read_text(encoding="utf-8")):
             rows[(item["mode"], int(item["n"]))] = item
         _description.rows = rows
     return _description.rows.get((mode, number), {})
@@ -1408,9 +1408,9 @@ def _off_angle_png() -> BytesIO:
     from matplotlib.patches import Wedge
 
     sites = [
-        {"name": "BOSDR07C", "dist": 0.80, "bearing": 346, "azimuth": 350, "off": 4, "note": "faces the road", "change": False},
-        {"name": "BOSDR52A", "dist": 1.11, "bearing": 17, "azimuth": 355, "off": 22, "note": "outside the wedge", "change": False},
-        {"name": "BOSDR76A", "dist": 1.94, "bearing": 46, "azimuth": 40, "off": 6, "note": "faces the road", "change": False},
+        {"name": "Near L900", "dist": 0.80, "bearing": 346, "azimuth": 350, "off": 4, "note": "faces the road", "change": False},
+        {"name": "Side L900", "dist": 1.11, "bearing": 17, "azimuth": 355, "off": 22, "note": "outside the wedge", "change": False},
+        {"name": "Far L900", "dist": 1.94, "bearing": 46, "azimuth": 40, "off": 6, "note": "faces the road", "change": False},
     ]
 
     def from_road(dist: float, bearing: float) -> tuple[float, float]:
@@ -1471,9 +1471,9 @@ def _off_angle_png() -> BytesIO:
         ax.scatter([sx], [sy], s=32, color="#1d3557", zorder=8)
 
     labels = [
-        ("BOSDR07C", 0.80, 346, (1.05, -0.35), "4°\nfaces the road\nnot in the log", "#1e7a34"),
-        ("BOSDR52A", 1.11, 17, (-0.95, -2.15), "22°\noutside the wedge", "#c0392b"),
-        ("BOSDR76A", 1.94, 46, (-2.55, -0.85), "6°\nfaces the road", "#1e7a34"),
+        ("Near L900", 0.80, 346, (1.05, -0.35), "4°\nfaces the road", "#1e7a34"),
+        ("Side L900", 1.11, 17, (-0.95, -2.15), "22°\noutside the wedge", "#c0392b"),
+        ("Far L900", 1.94, 46, (-2.55, -0.85), "6°\nfaces the road", "#1e7a34"),
     ]
     for name, dist, bearing, (tx, ty), note, color in labels:
         sx, sy = from_road(dist, bearing)
@@ -1507,7 +1507,7 @@ def _off_angle_png() -> BytesIO:
 
 
 def _annex_off_angle(prs: Presentation, page: int, pages: int) -> None:
-    """One annex slide: the 12° angle, drawn for Idle Bad Spot 2."""
+    """One annex slide: the 12° angle between the antenna and the red road."""
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     _heading(slide, "Annex  ·  12° off the red road")
     slide.shapes.add_picture(_off_angle_png(), Inches(0.18), Inches(0.72), Inches(7.7), Inches(6.28))
@@ -1518,10 +1518,10 @@ def _annex_off_angle(prs: Presentation, page: int, pages: int) -> None:
          "Stand at the site. The blue arrow is where the antenna points. The dashed line is the direction from that site to the middle of the red road. The red road is the bad samples. The gap between the two lines is the angle."),
         (2.38, 1.42, "The green wedge",
          "The wedge is 12° to either side of the antenna. A dashed line inside it means the antenna already faces the red road. A dashed line outside it is the case where an azimuth would turn toward the red road."),
-        (3.90, 2.95, "Idle Bad Spot 2",
-         "BOSDR07C is the nearest sector, 0.8 km away. Azimuth 350°. The red road is at 346°. The gap is 4°, inside the wedge.\n\n"
-         "The idle log does not decode BOSDR07C. The other sectors of BOSDR07 are on air. The solution is On site EP Check: confirm on site that the antenna is really at 350° and that the sector is radiating. The cell that serves the red road is BOSDR96L21C.\n\n"
-         "BOSDR52A is 22° outside the wedge. BOSDR76A is 6° inside it. Those angles stay on this sketch. The spot is no longer a turn of BOSDR52A."),
+        (3.90, 2.95, "How to read the angle",
+         "The near sector is 0.8 km away. Azimuth 350°. The red road is at 346°. The gap is 4°, inside the wedge, so that sector already faces the road.\n\n"
+         "The side sector is 22° outside the wedge. An azimuth turn is used when that sector is the one that can cover the poor segment.\n\n"
+         "The far sector is 6° inside the wedge. A facing sector farther away is not used while the nearest site can be tilted or turned."),
     ]
     for top, height, title, body in cards:
         _box(slide, Inches(left), Inches(top), Inches(width), Inches(height), PAPER, LINE)
@@ -1633,9 +1633,9 @@ def _annex_rules(prs: Presentation, page: int, pages: int) -> None:
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     _heading(slide, "Annex  ·  how a solution is chosen")
     cards = [
-        (GOLD, "Azimuth", "A sector inside 2.5 km can be turned when it does not already face the spot. Beside a new 4th sector, the closest existing sector is turned away until the gap is 30° to 60°. On a long blank, the nearest other sector can turn toward the far end."),
-        (GREEN, "Tilt", "Downtilt of an existing sector is at most 2°. A far cell is downtilted when it serves a red sample the new sector does not cover. Idle L2600 is not downtilted. The nearest site is tuned instead. A far cell on the piece the new sector already covers is left in place."),
-        (ORANGE, "4th sector", "Used when the spot sits in the null inside 1.5 km, when one or two sites inside 2 km leave it in the null, when the required downtilt would pass 2°, or when a host inside 3 km can aim at the spot. The closest existing sector moves when it would sit within 30° of the new one."),
+        (GOLD, "Azimuth", "The solution comes from the nearest site. A sector inside 2.5 km is turned when it can cover the poor segment. A proposed azimuth is drawn as a blue dashed arm. A 4th sector is not used when that turn covers the spot."),
+        (GREEN, "Tilt", "A nearby sector is tilted before a 4th sector is added. An overshooter, including a server on a layer other than L900, is downtilted by 1° only. Downtilt of a near sector that is not an overshooter stays within 2°."),
+        (ORANGE, "4th sector", "Used only when no nearby sector can be tilted or turned onto the spot. The host is the nearest site inside 3 km. A farther site, or a site behind the nearest site, is not the host."),
         (PURPLE, "New site", "Used only when the nearest existing site is farther than 3 km. One L900 sector aims at the bad spot. The other two aim at the higher population around the site. The gap between any two sectors is at least 40°."),
         (TEAL, "On site EP Check", "Used when the nearest site already faces the red road, within 12°, and that sector is missing from the log while another sector of the same site is on air. The azimuth is not changed. The site is checked."),
     ]
@@ -1678,14 +1678,14 @@ def _annex_circle(prs: Presentation, page: int, pages: int) -> None:
     _heading(slide, "Annex  ·  every red sample inside the circle")
     _text(
         slide, Inches(0.45), Inches(0.85), Inches(12.4), Inches(0.7),
-        "Every red sample inside the orange circle is still checked. A far cell is downtilted when the new sector does not cover that piece. Idle L2600 is not downtilted. A far cell on the piece the new sector already aims at is left in place.",
+        "Every red sample inside the orange circle is still checked. A far server, and a server on a layer other than L900, is an overshooter and is downtilted by 1° only, together with the nearest-site action.",
         16, INK,
     )
     rows = [
-        ("Idle 12", "BOSBG03A L2100 serves the separate 50 m sample, about 64° off the new sector, so it is still downtilted, E_tilt 2° to 4°. The map line reads 5,853 m because it starts at the arm tip. BOSBG26B L2600 is on the piece the 4th sector aims at, so it is not downtilted."),
-        ("Idle 1", "BOSDR56A L2600 serves from 6,563 m and is not downtilted. BOGBT18C at 1.1 km is uptilted from 3° to 2°. Its azimuth already faces the road."),
-        ("Active 5", "GBSGT12C L1800 serves the piece the new sector covers, so it is not downtilted. GBGBD15A turns from 25° to 41° toward the far end of the blank."),
-        ("Active 7", "JYKLI02C and JYSDR26A serve red samples no new sector covers, so both are still downtilted. The solution numbers the three cells."),
+        ("Nearest site", "The suggestion is taken from the nearest site that can cover the poor segment. A farther site, and a site behind the nearest site, is not used while the nearest site can be tilted or turned."),
+        ("Higher layer", "A serving cell on L1800, L2100, or L2600 is an overshooter. The serving line says so, and that cell is downtilted by 1° only."),
+        ("Azimuth arm", "When the table proposes a new azimuth, the map keeps the dump arm and draws the proposed azimuth as a blue dashed arm, labeled with the new degree and the turn."),
+        ("Impact", "When tilt or azimuth replaces a 4th sector, the suggestion states what the change does to the old bearing and to the poor segment."),
     ]
     top = 1.7
     for label, body in rows:
@@ -1731,7 +1731,7 @@ def _annex_workbook(prs: Presentation, page: int, pages: int, groups: list[dict]
 def _feeder_payload() -> list[dict]:
     if not FEEDER_JSON.exists():
         return []
-    return json.loads(FEEDER_JSON.read_text())
+    return json.loads(FEEDER_JSON.read_text(encoding="utf-8"))
 
 
 def _feeder_overview(prs: Presentation, page: int, pages: int, payload: list[dict]):
@@ -1867,7 +1867,7 @@ def _finish_toc(slide, entries: list[tuple[str, str, object]]) -> None:
 def _load_volte_findings() -> list[dict]:
     if not VOLTE_FINDINGS.exists():
         raise SystemExit(f"Missing {VOLTE_FINDINGS}")
-    findings = json.loads(VOLTE_FINDINGS.read_text())
+    findings = json.loads(VOLTE_FINDINGS.read_text(encoding="utf-8"))
     if not findings:
         raise SystemExit("VoLTE Drop/Fail findings are empty")
     return findings
@@ -3267,7 +3267,7 @@ def _render_exec_hists() -> None:
 def _load_cst_findings() -> list[dict]:
     if not CST_FINDINGS.exists():
         raise SystemExit(f"Missing {CST_FINDINGS}. Run build_cst_rca.py first.")
-    findings = json.loads(CST_FINDINGS.read_text())
+    findings = json.loads(CST_FINDINGS.read_text(encoding="utf-8"))
     chosen = [f for f in findings if f.get("ppt")]
     chosen.sort(key=lambda f: f.get("ppt_order", 0))
     if not chosen:
@@ -3309,7 +3309,7 @@ def _cst_summary_slide(prs: Presentation, page: int, pages: int, chosen: list[di
             x += width
         top += 0.30
     counts: dict[str, int] = {}
-    all_findings = json.loads(CST_FINDINGS.read_text())
+    all_findings = json.loads(CST_FINDINGS.read_text(encoding="utf-8"))
     for finding in all_findings:
         counts[finding["title"]] = counts.get(finding["title"], 0) + 1
     top += 0.16
@@ -3345,7 +3345,7 @@ def _cst_summary_slide(prs: Presentation, page: int, pages: int, chosen: list[di
 def _load_csfb_findings() -> list[dict]:
     if not CSFB_FINDINGS.exists():
         raise SystemExit(f"Missing {CSFB_FINDINGS}. Run build_csfb_rca.py first.")
-    findings = json.loads(CSFB_FINDINGS.read_text())
+    findings = json.loads(CSFB_FINDINGS.read_text(encoding="utf-8"))
     findings = sorted(findings, key=lambda item: (float(item["cst"]), item["time"]))
     if not findings:
         raise SystemExit("No CSFB CST calls over 8 s")
@@ -4038,7 +4038,7 @@ def build() -> Path:
     bad_summary_slide = prs.slides[-1]
     page += 1
     findings_for_summary = findings
-    cst_all = json.loads(CST_FINDINGS.read_text())
+    cst_all = json.loads(CST_FINDINGS.read_text(encoding="utf-8"))
     cst_bands = {"5 to 10 s": 0, "10 to 15 s": 0, "15 s and above": 0}
     for item in cst_all:
         cst = float(item["cst"])

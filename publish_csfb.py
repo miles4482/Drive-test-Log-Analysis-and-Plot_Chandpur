@@ -615,6 +615,11 @@ def graft() -> None:
     if "CSFB Call Analysis" not in core:
         core = core.replace("</dc:description>", note + "</dc:description>")
         parts["docProps/core.xml"] = core.encode("utf-8")
+    empty_inline = re.compile(r'<c\b([^>]*?)\s*t="inlineStr"([^>]*)>\s*</c>')
+    for name, data in list(parts.items()):
+        if name.startswith("xl/worksheets/") and name.endswith(".xml"):
+            text = data.decode("utf-8")
+            parts[name] = empty_inline.sub(r"<c\1\2/>", text).encode("utf-8")
     tmp = DEST.with_suffix(".xlsx.tmp")
     with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         for name, data in parts.items():

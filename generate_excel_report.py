@@ -1616,7 +1616,10 @@ def place_bad_spot_advice(ws, header_row: int, plan: dict) -> None:
             _sheet_number(item.get("p_et")), _sheet_number(item.get("p_mt")),
         )
         for index, text in enumerate(values):
-            write_cell(ws, table_at + 2 + offset, 9 + index, text, size=10, color=NAVY, align="center" if index >= 3 else "left")
+            write_cell(
+                ws, table_at + 2 + offset, 9 + index, text if text != "" else None,
+                size=10, color=NAVY, align="center" if index >= 3 else "left",
+            )
 
 
 def build_kpi_bad_spot_sheet(
@@ -1671,10 +1674,10 @@ def build_kpi_bad_spot_sheet(
         "and runs to each red sample inside the orange circle. That cell is the Cell Id on the sample, "
         "on L900, L1800, L2100 or L2600, and it has to be in System DUMP.xlsb. Every serving cell is drawn. "
         "The length beside the red is the full red stretch, and a short gap of good coverage stays in that length. "
-        "The columns to the right of each map are a suggestion table. Azimuth and tilt are used "
-        "when a sector is within about 2.5 km, and downtilt is limited to 2°. A larger downtilt "
-        "becomes a 4th L900 sector on a site within 1 km. A 4th sector also replaces a new site "
-        "when a host inside 3 km can aim at the bad spot. A new 3-sector site is kept only past that. "
+        "The columns to the right of each map are a suggestion table. The solution comes from the nearest site. "
+        "Azimuth and tilt are used when a sector is within about 2.5 km. A 4th sector is used only when no nearby "
+        "sector can be tilted or turned, and it is hosted on the nearest site inside 3 km. An overshooter, including "
+        "a server on a layer other than L900, is downtilted by 1° only. A new 3-sector site is kept only past 3 km. "
         "A blank with no plot inside the circle is counted "
         "with that bad spot. The list at the bottom has every bad spot, with Site, Population "
         "and Final solution on the right. "
@@ -1800,6 +1803,7 @@ def build_kpi_bad_spot_sheet(
     )
     ws.row_dimensions[note_row].height = 22
     ws.row_dimensions[note_row + 1].height = 22
+    return plans or []
 
 
 def style_smooth_line(series, color: str, width=25000) -> None:
@@ -2614,15 +2618,21 @@ def build_report(df: pd.DataFrame, active: pd.DataFrame | None = None, out_path:
         None if active_view is None else active_view["sinr_bad"],
         idle["sinr_band"], empty_bands if active_view is None else active_view["sinr_band"],
     )
-    build_kpi_bad_spot_sheet(
+    idle_plans = build_kpi_bad_spot_sheet(
         bad_rsrp_ws, "RSRP", idle["rsrp_spots"], idle["rsrp_bad"], idle["rsrp_zooms"],
         samples=idle["map_df"],
     )
+    active_plans = []
     if active_view is not None:
-        build_kpi_bad_spot_sheet(
+        active_plans = build_kpi_bad_spot_sheet(
             bad_rsrp_a, "RSRP", active_view["rsrp_spots"], active_view["rsrp_bad"], active_view["rsrp_zooms"],
             mode="Active Mode", samples=active_view["map_df"],
         )
+    _write_bad_spot_descriptions({
+        "Bad Spot RSRP": idle_plans,
+        "Bad Spot RSRP_Active": active_plans,
+    })
+    if active_view is not None:
         build_rsrp_vs_sheet(
             time_active_ws, data_ws, active_vs_n,
             PLOTS_DIR / "excel_scatter_rsrp_sinr_active.png",
@@ -4763,11 +4773,11 @@ def refresh_sheet_maps(src: Path | None = None) -> Path:
 
 
 _ADVICE_NOTE_OLD = (
-    "The columns to the right of each map are a suggestion table. Azimuth and tilt are used when a sector is within about 2.5 km, and downtilt is limited to 2°. A larger downtilt becomes a 4th L900 sector on a site within 1 km. A 4th sector also replaces a new site when a host inside 3 km can aim at the bad spot. A new 3-sector site is kept only when the nearest site is farther than that. A blank with no plot inside the circle is counted with that bad spot.",
+    "The columns to the right of each map are a suggestion table. The solution comes from the nearest site. Azimuth and tilt are used when a sector is within about 2.5 km. A 4th sector is used only when no nearby sector can be tilted or turned, and it is hosted on the nearest site inside 3 km. An overshooter is downtilted by 1° only. A new 3-sector site is kept only when the nearest site is farther than 3 km. A blank with no plot inside the circle is counted with that bad spot.",
     "The space to the right of each map is that suggestion table. Site, Population and Final solution are filled for every bad spot in the table below. A blank with no plot inside the circle is counted with that bad spot.",
 )
 _ADVICE_NOTE_NEW = (
-    "The columns to the right of each map are Serving Cells details, Bad Spot Details, Root Cause Analysis, and Suggestions. Azimuth and tilt are used when a sector is within about 2.5 km, and downtilt is limited to 2°. A 4th sector replaces a new site when a host inside 3 km can aim at the bad spot. A blank with no plot inside the circle is counted with that bad spot.",
+    "The columns to the right of each map are Serving Cells details, Bad Spot Details, Root Cause Analysis, and Suggestions. The solution comes from the nearest site. Azimuth and tilt are used when a sector is within about 2.5 km. A 4th sector is used only when no nearby sector can be tilted or turned, and it is hosted on the nearest site inside 3 km. An overshooter is downtilted by 1° only. A blank with no plot inside the circle is counted with that bad spot.",
     "The space to the right of each map is that description. Site, Population and Final solution are filled for every bad spot in the table below. A blank with no plot inside the circle is counted with that bad spot.",
 )
 _DROP_BAD_SPOT_SHEETS = (
@@ -4811,7 +4821,7 @@ def _advice_sheet_rows(header: int, plan: dict) -> tuple[dict[int, str], list[st
     plan_solution = _SOLUTION_NAME.get(str(plan.get("kind") or ""), str(plan.get("badge") or plan.get("kind") or ""))
 
     def cell(ref: str, style: int, text: str | None = None) -> str:
-        if text is None:
+        if text is None or text == "":
             return f'<c r="{ref}" s="{style}"/>'
         return (
             f'<c r="{ref}" s="{style}" t="inlineStr"><is>'
@@ -5685,11 +5695,18 @@ def _parameter_changes(plan: dict) -> list[dict]:
     for row in plan.get("actions") or []:
         if row.get("p_azimuth") is None and row.get("p_et") is None and row.get("p_mt") is None:
             continue
-        if not (
+        unchanged = not (
             _values_differ(row.get("azimuth"), row.get("p_azimuth"))
             or _values_differ(row.get("et"), row.get("p_et"))
             or _values_differ(row.get("mt"), row.get("p_mt"))
-        ):
+        )
+        solution_site = str(plan.get("site") or "")
+        keep_nearest = (
+            unchanged
+            and str(row.get("site") or "") in solution_site.split(", ")
+            and row.get("action") in ("Tilt and azimuth", "Nearest site")
+        )
+        if unchanged and not keep_nearest:
             continue
         rows.append({
             "site": row.get("site") or "",
@@ -6044,7 +6061,7 @@ def frame_bad_spot_maps(only: set[str] | None = None) -> int:
 
     records = {
         (item["mode"], int(item["n"])): item
-        for item in json.loads((OUTPUT_DIR / "bad_spot_descriptions.json").read_text())
+        for item in json.loads((OUTPUT_DIR / "bad_spot_descriptions.json").read_text(encoding="utf-8"))
     }
     bold = ImageFont.truetype(r"C:\Windows\Fonts\calibrib.ttf", 22)
     regular = ImageFont.truetype(r"C:\Windows\Fonts\calibri.ttf", 15)
