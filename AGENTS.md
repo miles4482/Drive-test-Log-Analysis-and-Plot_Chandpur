@@ -51,7 +51,7 @@ Also export and visually check overview summary slides and every other dense sli
 ## Versions
 
 - Excel / PPT / Web stay one version unless the change is explicitly PPT-only (layout) or Excel-only.
-- Bump `REPORT` / `SUMMARY_VERSION` on publish.
+- Bump `REPORT` / `SUMMARY_VERSION` on every publish. Each published Excel, PowerPoint, and web download uses a new version number and new filenames. Do not reuse the previous version.
 - Run `validate_xlsx_package.py` on every Excel publish.
 - Sheet banners do not include the file version. The filename carries the version when the report is updated.
 - Give a direct download link for every published Excel, PowerPoint, web zip, and installer.

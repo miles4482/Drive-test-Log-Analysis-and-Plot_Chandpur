@@ -3938,7 +3938,7 @@ def _fetch_cached_tile(cache: Path, url: str, z: int, x: int, y: int):
         path = cache / f"{z}_{x}_{y}{ext}"
         if path.exists() and path.stat().st_size > 80:
             return Image.open(path)
-    req = urllib.request.Request(url, headers={"User-Agent": "ChandpurDriveTestReport/1.00 (coverage map export)"})
+    req = urllib.request.Request(url, headers={"User-Agent": "ChandpurDriveTestReport/1.01 (coverage map export)"})
     cache.mkdir(parents=True, exist_ok=True)
     import time
     last_error: Exception | None = None

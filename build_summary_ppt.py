@@ -32,12 +32,12 @@ IDLE_NOTES = OUTPUT / "idle_vs_active_notes.json"
 PLOTS = OUTPUT / "plots"
 DESCRIPTIONS = OUTPUT / "bad_spot_descriptions.json"
 ROUTE_PLOT = PLOTS / "excel_cover_active_route.png"
-SUMMARY_VERSION = "1.00"
+SUMMARY_VERSION = "1.01"
 _TOC_SLIDE = None  # set during build(); footers link back here
 INTRO_RSRP_MAP = PLOTS / "ppt_intro_active_rsrp.png"
 DEST = OUTPUT / f"Chandpur_DriveTest_Summary_v{SUMMARY_VERSION}.pptx"
 LATEST_PPT = OUTPUT / "Chandpur_DriveTest_Summary.pptx"
-EXCEL_VERSION = "1.00"
+EXCEL_VERSION = "1.01"
 # Drop/Fail right panel — When / Solution / Key L3 only (full Root lives under map).
 # Never ellipsis-truncate Solution/Root; add a 3rd full-text slide per call when needed.
 DROP_PANEL_LEFT = 7.75
@@ -1714,7 +1714,7 @@ def _annex_workbook(prs: Presentation, page: int, pages: int, groups: list[dict]
     if partial:
         deck += "Samples: " + ", ".join(partial) + "."
     rows = [
-        ("Excel v1.00 / PPT v1.00", "Bad Spot RSRP is the Idle scanner. Bad Spot RSRP_Active is Active Mode. The executive summary uses the Chandpur Active histograms, band table, and poor-segment count."),
+        (f"Excel v{EXCEL_VERSION} / PPT v{SUMMARY_VERSION}", "Bad Spot RSRP is the Idle scanner. Bad Spot RSRP_Active is Active Mode. The executive summary uses the Chandpur Active histograms, band table, and poor-segment count."),
         ("This deck", deck),
         (f"Web v{EXCEL_VERSION}", "Feeder draws the idle feeder swaps. Click a site for the sectors. A three-sector rotation uses red, cyan and violet. A two-sector swap stays red and cyan, with the third arm yellow. Site names stay white with a dark edge. Active coverage layers refresh with --active-only; Idle stays as published."),
         ("RSRQ and SINR", "The coverage maps are in this deck. The workbook no longer has separate RSRQ or SINR bad-spot sheets. Poor RSRQ is at or below −20 dB. Poor SINR is at or below 0 dB."),
