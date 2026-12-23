@@ -1938,10 +1938,14 @@ def load_excel_rows() -> list[dict]:
 def run() -> list[dict]:
     ensure_l3_extracted()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    voice_modes = {"volte", "srvcc"}
     rows = [
         row for row in load_excel_rows()
-        if str(row.get("Operator A") or row.get("Operator") or "").strip() == "Robi"
+        if str(row.get("Operator A") or row.get("Operator") or "").strip().lower() == "robi"
+        and str(row.get("Operator B") or "").strip().lower() == "robi"
         and str(row.get("Call Status") or "").strip() in {"Dropped", "Failed"}
+        and str(row.get("Call Mode A") or "").strip().lower() in voice_modes
+        and str(row.get("Call Mode B") or "").strip().lower() in voice_modes
     ]
     built: list[tuple[CallRCA, SideTrace, SideTrace]] = []
     for row in rows:

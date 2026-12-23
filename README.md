@@ -4,13 +4,13 @@ LTE **IDLE Mode scanner** and **Active Mode UE** logs from **Chandpur** (Robi). 
 
 ## Download the published report
 
-- [Chandpur_DriveTest_Report_v1.01.xlsx](https://github.com/miles4482/Drive-test-Log-Analysis-and-Plot_Chandpur/raw/cursor/chandpur-drive-test-report-8437/output/Chandpur_DriveTest_Report_v1.01.xlsx)
-- [Chandpur_DriveTest_Summary_v1.01.pptx](https://github.com/miles4482/Drive-test-Log-Analysis-and-Plot_Chandpur/raw/cursor/chandpur-drive-test-report-8437/output/Chandpur_DriveTest_Summary_v1.01.pptx)
-- [Chandpur_DriveTest_Web_v1.01.zip](https://github.com/miles4482/Drive-test-Log-Analysis-and-Plot_Chandpur/raw/cursor/chandpur-drive-test-report-8437/output/Chandpur_DriveTest_Web_v1.01.zip)
+- [Chandpur_DriveTest_Report_v1.02.xlsx](https://github.com/miles4482/Drive-test-Log-Analysis-and-Plot_Chandpur/raw/cursor/chandpur-drive-test-report-8437/output/Chandpur_DriveTest_Report_v1.02.xlsx)
+- [Chandpur_DriveTest_Summary_v1.02.pptx](https://github.com/miles4482/Drive-test-Log-Analysis-and-Plot_Chandpur/raw/cursor/chandpur-drive-test-report-8437/output/Chandpur_DriveTest_Summary_v1.02.pptx)
+- [Chandpur_DriveTest_Web_v1.02.zip](https://github.com/miles4482/Drive-test-Log-Analysis-and-Plot_Chandpur/raw/cursor/chandpur-drive-test-report-8437/output/Chandpur_DriveTest_Web_v1.02.zip)
 
 Chandpur Idle is `Chandpur_Idle.xlsx`, 2026-03-08 to 2026-03-13. Active files `1.csv`–`15.csv` cover the same Chandpur window.
 
-Published counts from the Chandpur logs: Idle RSRP poor segments 29, Active RSRP poor segments 47, Robi Drop/Fail 7, VoLTE/SRVCC CST of 5 s or more 20, CSFB CST over 8 s 3.
+Published counts from the Chandpur logs: Idle RSRP poor segments 29, Active RSRP poor segments 47, Robi Drop/Fail 2, VoLTE/SRVCC CST of 5 s or more 20, CSFB CST over 8 s 3.
 
 ## What these files are
 
@@ -42,7 +42,7 @@ python publish_drop_fail.py
 python publish_l3_volte.py
 python publish_cst_analysis.py
 python publish_csfb.py
-python validate_xlsx_package.py output/Chandpur_DriveTest_Report_v1.01.xlsx
+python validate_xlsx_package.py output/Chandpur_DriveTest_Report_v1.02.xlsx
 python build_web_map.py
 python build_summary_ppt.py
 ```

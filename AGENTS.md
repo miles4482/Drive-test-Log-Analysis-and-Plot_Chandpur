@@ -132,7 +132,7 @@ Call a bad stretch a **Poor segment** on description text and map titles.
 
 ## Drop/Fail, CST, CSFB, and Layer 3
 
-- Analyse Robi calls whose Call Status is Dropped or Failed. Other operators stay out of the Drop/Fail section.
+- Analyse Robi calls whose Call Status is Dropped or Failed, and whose Call Mode A and Call Mode B are each VoLTE or SRVCC. Other operators, and calls with another call mode, stay out of the Drop/Fail section.
 - Drop/Fail L3 is A party left, B party right, one shared time order. A red box marks where the call dropped or failed.
 - Keep Layer 3 in original time order. Do not regroup by colour.
 - VoLTE CST ANALYSIS lists every Robi completed VoLTE or SRVCC setup of 5 seconds or more, shortest setup to longest.
